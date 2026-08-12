@@ -1,0 +1,48 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<button type="button" class="theme-toggle btn btn-sm btn-outline-light" @onclick="AlternarTema"
+        title="Cambiar entre modo claro y oscuro">
+    <i class="bi @(esOscuro ? "bi-sun-fill" : "bi-moon-stars-fill")"></i>
+    <span class="d-none d-md-inline ms-1">@(esOscuro ? "Claro" : "Oscuro")</span>
+</button>
+
+@code {
+    private IJSObjectReference? modulo;
+    private bool esOscuro;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/site.js");
+            var tema = await modulo.InvokeAsync<string>("obtenerTema");
+            esOscuro = tema == "dark";
+            StateHasChanged();
+        }
+    }
+
+    private async Task AlternarTema()
+    {
+        esOscuro = !esOscuro;
+        if (modulo is not null)
+        {
+            await modulo.InvokeVoidAsync("establecerTema", esOscuro ? "dark" : "light");
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (modulo is not null)
+        {
+            try
+            {
+                await modulo.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // El circuito ya se cerró (navegación/recarga); no hay nada que limpiar.
+            }
+        }
+    }
+}

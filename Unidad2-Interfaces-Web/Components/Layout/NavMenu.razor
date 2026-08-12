@@ -1,0 +1,28 @@
+<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+    <div class="container-fluid">
+        <NavLink class="navbar-brand" href="/" Match="NavLinkMatch.All">
+            <i class="bi bi-check2-square me-1"></i> Gestor de Tareas
+        </NavLink>
+        <div class="d-flex align-items-center order-md-2">
+            <ThemeToggle />
+            <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#navMenuContent"
+                    aria-controls="navMenuContent" aria-expanded="false" aria-label="Alternar navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+        <div class="collapse navbar-collapse order-md-1" id="navMenuContent">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
+                        <i class="bi bi-list-task me-1"></i> Listado de tareas
+                    </NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="tareas/crear">
+                        <i class="bi bi-plus-circle me-1"></i> Nueva tarea
+                    </NavLink>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,123 @@
+@page "/"
+@page "/tareas"
+@inject TareasState Estado
+
+<PageTitle>Gestor de Tareas</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Mis tareas</h1>
+    <NavLink class="btn btn-primary" href="tareas/crear">+ Nueva tarea</NavLink>
+</div>
+
+<div class="btn-group mb-3" role="group" aria-label="Filtro por estado">
+    <button type="button" class="btn @(filtro == FiltroEstado.Todas ? "btn-primary" : "btn-outline-primary")"
+            @onclick='() => CambiarFiltro(FiltroEstado.Todas)'>
+        Todas (@Estado.Total)
+    </button>
+    <button type="button" class="btn @(filtro == FiltroEstado.Pendiente ? "btn-primary" : "btn-outline-primary")"
+            @onclick='() => CambiarFiltro(FiltroEstado.Pendiente)'>
+        Pendientes (@Estado.Pendientes)
+    </button>
+    <button type="button" class="btn @(filtro == FiltroEstado.Completada ? "btn-primary" : "btn-outline-primary")"
+            @onclick='() => CambiarFiltro(FiltroEstado.Completada)'>
+        Completadas (@Estado.Completadas)
+    </button>
+</div>
+
+@if (!TareasFiltradas.Any())
+{
+    <div class="alert alert-info">No hay tareas para mostrar en este filtro.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th>Título</th>
+                    <th class="d-none d-md-table-cell">Descripción</th>
+                    <th>Prioridad</th>
+                    <th>Vencimiento</th>
+                    <th class="text-center">Completada</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tarea in TareasFiltradas)
+                {
+                    <tr class="@(tarea.Completada ? "table-success" : "")">
+                        <td>
+                            <div class="fw-semibold @(tarea.Completada ? "text-decoration-line-through" : "")">@tarea.Titulo</div>
+                        </td>
+                        <td class="d-none d-md-table-cell text-truncate" style="max-width: 20rem;">@tarea.Descripcion</td>
+                        <td><span class="badge @BadgePrioridad(tarea.Prioridad)">@tarea.Prioridad</span></td>
+                        <td>@tarea.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">
+                            <div class="form-check form-switch d-flex justify-content-center">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       title="Marcar como completada / pendiente"
+                                       checked="@tarea.Completada"
+                                       @onchange="@(() => Estado.ToggleCompletada(tarea.Id))" />
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <NavLink class="btn btn-sm btn-outline-secondary me-1" href="@($"tareas/editar/{tarea.Id}")">
+                                Editar
+                            </NavLink>
+                            <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => PedirConfirmacionEliminar(tarea)">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (tareaAEliminar is not null)
+{
+    <div class="confirm-backdrop">
+        <div class="confirm-dialog shadow">
+            <h5 class="mb-3">Confirmar eliminación</h5>
+            <p>
+                ¿Seguro que querés eliminar la tarea <strong>"@tareaAEliminar.Titulo"</strong>?
+                Esta acción no se puede deshacer.
+            </p>
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-secondary" type="button" @onclick="CancelarEliminacion">Cancelar</button>
+                <button class="btn btn-danger" type="button" @onclick="ConfirmarEliminacion">Eliminar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private FiltroEstado filtro = FiltroEstado.Todas;
+    private TareaModel? tareaAEliminar;
+
+    private IEnumerable<TareaModel> TareasFiltradas =>
+        Estado.Filtrar(filtro).OrderBy(t => t.FechaVencimiento);
+
+    private void CambiarFiltro(FiltroEstado nuevoFiltro) => filtro = nuevoFiltro;
+
+    private void PedirConfirmacionEliminar(TareaModel tarea) => tareaAEliminar = tarea;
+
+    private void CancelarEliminacion() => tareaAEliminar = null;
+
+    private void ConfirmarEliminacion()
+    {
+        if (tareaAEliminar is not null)
+        {
+            Estado.Eliminar(tareaAEliminar.Id);
+            tareaAEliminar = null;
+        }
+    }
+
+    private static string BadgePrioridad(PrioridadTarea prioridad) => prioridad switch
+    {
+        PrioridadTarea.Alta => "bg-danger",
+        PrioridadTarea.Media => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+}

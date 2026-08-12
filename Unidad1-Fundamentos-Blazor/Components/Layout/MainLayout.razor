@@ -1,0 +1,60 @@
+@inherits LayoutComponentBase
+@inject TareasState Estado
+@implements IDisposable
+
+<div class="page-wrapper d-flex flex-column min-vh-100">
+    <NavMenu />
+
+    <header class="bg-light border-bottom py-3">
+        <div class="container-fluid">
+            <div class="row g-2 justify-content-center text-center">
+                <div class="col-4 col-md-3">
+                    <div class="stat-card p-2 rounded bg-white shadow-sm">
+                        <div class="fs-4 fw-bold text-primary">@Estado.Total</div>
+                        <div class="small text-muted">Total</div>
+                    </div>
+                </div>
+                <div class="col-4 col-md-3">
+                    <div class="stat-card p-2 rounded bg-white shadow-sm">
+                        <div class="fs-4 fw-bold text-success">@Estado.Completadas</div>
+                        <div class="small text-muted">Completadas</div>
+                    </div>
+                </div>
+                <div class="col-4 col-md-3">
+                    <div class="stat-card p-2 rounded bg-white shadow-sm">
+                        <div class="fs-4 fw-bold text-warning">@Estado.Pendientes</div>
+                        <div class="small text-muted">Pendientes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-fill container-fluid py-4">
+        @Body
+    </main>
+
+    <footer class="text-center text-muted py-3 border-top small">
+        Gestor de Tareas Personal &mdash; Unidad 1: Fundamentos de Blazor
+    </footer>
+</div>
+
+<div id="blazor-error-ui">
+    Ha ocurrido un error inesperado.
+    <a href="" class="reload">Recargar</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Estado.OnChange += EstadoCambiado;
+    }
+
+    private void EstadoCambiado() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Estado.OnChange -= EstadoCambiado;
+    }
+}
