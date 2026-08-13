@@ -1,0 +1,13 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Al conectar este repo en Render como "Blueprint", este archivo configura
+# automáticamente el Web Service para el Gestor de Tareas (Unidad 3/4).
+services:
+  - type: web
+    name: ediweb2026-gestor-tareas
+    runtime: docker
+    plan: free
+    rootDir: Unidad3-Persistencia-EFCore
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production

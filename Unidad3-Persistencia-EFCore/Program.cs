@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Unidad3_Persistencia_EFCore.Components;
 using Unidad3_Persistencia_EFCore.Data;
@@ -26,6 +27,17 @@ using (var scope = app.Services.CreateScope())
     await context.Database.MigrateAsync();
     await DbSeeder.SeedAsync(context);
 }
+
+// Confía en los headers X-Forwarded-* del proxy de Render (o cualquier hosting detrás de un
+// reverse proxy con IP variable), para que la app sepa que la conexión original ya es HTTPS
+// y no entre en un loop de redirects con UseHttpsRedirection.
+var forwardedHeadersOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedHeadersOptions.KnownNetworks.Clear();
+forwardedHeadersOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeadersOptions);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
