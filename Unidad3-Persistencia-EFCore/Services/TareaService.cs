@@ -4,17 +4,28 @@ using Unidad3_Persistencia_EFCore.Models;
 
 namespace Unidad3_Persistencia_EFCore.Services;
 
+/// <summary>
+/// Implementación de <see cref="ITareaService"/> sobre Entity Framework Core.
+/// Crea un <see cref="AppDbContext"/> de corta vida por cada operación a través de
+/// <see cref="IDbContextFactory{TContext}"/> (patrón recomendado para servicios Scoped
+/// en Blazor Server), y traduce cualquier falla de acceso a datos en una
+/// <see cref="TareaPersistenciaException"/> con un mensaje entendible para la UI.
+/// </summary>
 public class TareaService : ITareaService
 {
     private readonly IDbContextFactory<AppDbContext> _contextFactory;
     private readonly TareasNotifier _notifier;
 
+    /// <summary>Crea el servicio.</summary>
+    /// <param name="contextFactory">Fábrica de <see cref="AppDbContext"/> registrada con <c>AddDbContextFactory</c>.</param>
+    /// <param name="notifier">Notificador usado para avisar a la UI (por ejemplo, el header) cuando cambian los datos.</param>
     public TareaService(IDbContextFactory<AppDbContext> contextFactory, TareasNotifier notifier)
     {
         _contextFactory = contextFactory;
         _notifier = notifier;
     }
 
+    /// <inheritdoc />
     public async Task<ResultadoPaginado<TareaEntity>> ObtenerPaginadoAsync(int pagina, int tamanioPagina, FiltroEstado filtro, string? busqueda)
     {
         try
@@ -51,6 +62,7 @@ public class TareaService : ITareaService
         }
     }
 
+    /// <inheritdoc />
     public async Task<TareaEntity?> ObtenerPorIdAsync(int id)
     {
         try
@@ -64,6 +76,7 @@ public class TareaService : ITareaService
         }
     }
 
+    /// <inheritdoc />
     public async Task<TareaEntity> CrearAsync(TareaEntity tarea)
     {
         try
@@ -81,6 +94,7 @@ public class TareaService : ITareaService
         }
     }
 
+    /// <inheritdoc />
     public async Task ActualizarAsync(TareaEntity tarea)
     {
         try
@@ -108,6 +122,7 @@ public class TareaService : ITareaService
         }
     }
 
+    /// <inheritdoc />
     public async Task EliminarAsync(int id)
     {
         try
@@ -129,6 +144,7 @@ public class TareaService : ITareaService
         }
     }
 
+    /// <inheritdoc />
     public async Task ToggleCompletadaAsync(int id)
     {
         try
@@ -150,6 +166,7 @@ public class TareaService : ITareaService
         }
     }
 
+    /// <inheritdoc />
     public async Task<EstadisticasTareas> ObtenerEstadisticasAsync()
     {
         try
@@ -170,6 +187,7 @@ public class TareaService : ITareaService
         }
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Categoria>> ObtenerCategoriasAsync()
     {
         try
