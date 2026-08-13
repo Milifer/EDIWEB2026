@@ -1,0 +1,111 @@
+@page "/tareas/crear"
+@inject ITareaService TareaService
+@inject NavigationManager Nav
+
+<PageTitle>Nueva tarea</PageTitle>
+
+<h1 class="h3 mb-3"><i class="bi bi-plus-circle me-2"></i>Nueva tarea</h1>
+
+@if (mensajeError is not null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+        <div>@mensajeError</div>
+    </div>
+}
+
+<div class="card form-card">
+    <div class="card-header form-card-header d-flex align-items-center gap-2">
+        <i class="bi bi-card-checklist"></i>
+        <span>Detalles de la tarea</span>
+    </div>
+    <div class="card-body">
+        <EditForm Model="tarea" OnValidSubmit="GuardarAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+
+            <div class="mb-3">
+                <label class="form-label" for="titulo">Título</label>
+                <InputText id="titulo" class="form-control" @bind-Value="tarea.Titulo" />
+                <ValidationMessage For="() => tarea.Titulo" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="descripcion">Descripción</label>
+                <InputTextArea id="descripcion" class="form-control" rows="3" @bind-Value="tarea.Descripcion" />
+                <ValidationMessage For="() => tarea.Descripcion" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="categoria">Categoría</label>
+                <InputSelect id="categoria" class="form-select" @bind-Value="tarea.CategoriaId">
+                    @foreach (var categoria in categorias)
+                    {
+                        <option value="@categoria.Id">@categoria.Nombre</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => tarea.CategoriaId" class="text-danger" />
+            </div>
+
+            <hr class="form-divider" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="prioridad">Prioridad</label>
+                    <InputSelect id="prioridad" class="form-select" @bind-Value="tarea.Prioridad">
+                        @foreach (var p in Enum.GetValues<PrioridadTarea>())
+                        {
+                            <option value="@p">@p</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="vencimiento">Fecha de vencimiento</label>
+                    <InputDate id="vencimiento" class="form-control" @bind-Value="tarea.FechaVencimiento" />
+                    <ValidationMessage For="() => tarea.FechaVencimiento" class="text-danger" />
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-1">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar tarea</button>
+                <NavLink class="btn btn-outline-secondary" href="/"><i class="bi bi-x-lg me-1"></i>Cancelar</NavLink>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private TareaEntity tarea = new();
+    private List<Categoria> categorias = new();
+    private string? mensajeError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            categorias = (await TareaService.ObtenerCategoriasAsync()).ToList();
+            if (categorias.Count > 0)
+            {
+                tarea.CategoriaId = categorias[0].Id;
+            }
+        }
+        catch (TareaPersistenciaException ex)
+        {
+            mensajeError = ex.Message;
+        }
+    }
+
+    private async Task GuardarAsync()
+    {
+        try
+        {
+            mensajeError = null;
+            await TareaService.CrearAsync(tarea);
+            Nav.NavigateTo("/");
+        }
+        catch (TareaPersistenciaException ex)
+        {
+            mensajeError = ex.Message;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+.navbar-brand {
+    font-family: var(--font-family-heading);
+    font-weight: 600;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+}

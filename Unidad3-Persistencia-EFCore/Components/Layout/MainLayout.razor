@@ -1,0 +1,91 @@
+@inherits LayoutComponentBase
+@inject ITareaService TareaService
+@inject TareasNotifier Notifier
+@implements IDisposable
+
+<div class="page-wrapper d-flex flex-column min-vh-100">
+    <NavMenu />
+
+    <header class="app-header border-bottom py-3">
+        <div class="container-fluid">
+            <div class="row g-2 justify-content-center text-center">
+                <div class="col-4 col-md-3">
+                    <div class="stat-card p-2 rounded">
+                        <div class="fs-4 fw-bold text-primary"><i class="bi bi-list-check me-1"></i>@(estadisticas?.Total ?? 0)</div>
+                        <div class="small text-muted">Total</div>
+                    </div>
+                </div>
+                <div class="col-4 col-md-3">
+                    <div class="stat-card p-2 rounded">
+                        <div class="fs-4 fw-bold text-success"><i class="bi bi-check-circle me-1"></i>@(estadisticas?.Completadas ?? 0)</div>
+                        <div class="small text-muted">Completadas</div>
+                    </div>
+                </div>
+                <div class="col-4 col-md-3">
+                    <div class="stat-card p-2 rounded">
+                        <div class="fs-4 fw-bold text-warning"><i class="bi bi-hourglass-split me-1"></i>@(estadisticas?.Pendientes ?? 0)</div>
+                        <div class="small text-muted">Pendientes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-fill container-fluid py-4">
+        <ErrorBoundary>
+            <ChildContent>
+                @Body
+            </ChildContent>
+            <ErrorContent>
+                <div class="alert alert-danger m-3">
+                    <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                    Ocurrió un error inesperado. Probá recargar la página.
+                </div>
+            </ErrorContent>
+        </ErrorBoundary>
+    </main>
+
+    <footer class="text-center text-muted py-3 border-top small">
+        Gestor de Tareas Personal &mdash; Unidad 3: Persistencia con EF Core
+    </footer>
+</div>
+
+<div id="blazor-error-ui">
+    Ha ocurrido un error inesperado.
+    <a href="" class="reload">Recargar</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    private EstadisticasTareas? estadisticas;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Notifier.CambiosRealizados += CambiosRealizados;
+        await CargarEstadisticasAsync();
+    }
+
+    private async void CambiosRealizados()
+    {
+        await CargarEstadisticasAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CargarEstadisticasAsync()
+    {
+        try
+        {
+            estadisticas = await TareaService.ObtenerEstadisticasAsync();
+        }
+        catch (TareaPersistenciaException)
+        {
+            // El listado ya muestra el error de conexión con la base de datos;
+            // el header simplemente conserva el último valor conocido.
+        }
+    }
+
+    public void Dispose()
+    {
+        Notifier.CambiosRealizados -= CambiosRealizados;
+    }
+}
