@@ -54,9 +54,14 @@ else
                             <h2 class="task-title h6 mb-0 @(tarea.Completada ? "text-decoration-line-through text-muted" : "")">
                                 @tarea.Titulo
                             </h2>
-                            <span class="priority-pill priority-pill--@(tarea.Prioridad.ToString().ToLowerInvariant()) text-nowrap">
-                                <span class="priority-dot"></span>@tarea.Prioridad
-                            </span>
+                            <div class="d-flex flex-column align-items-end gap-1">
+                                <span class="badge @(tarea.Completada ? "bg-success" : "bg-secondary")">
+                                    @(tarea.Completada ? "Completada" : "Pendiente")
+                                </span>
+                                <span class="priority-pill priority-pill--@(tarea.Prioridad.ToString().ToLowerInvariant()) text-nowrap">
+                                    <span class="priority-dot"></span>@tarea.Prioridad
+                                </span>
+                            </div>
                         </div>
 
                         <p class="card-text text-muted small flex-grow-1">@tarea.Descripcion</p>
